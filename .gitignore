@@ -1,0 +1,17 @@
+# ===== Python Backend =====
+__pycache__/
+*.pyc
+venv/
+
+# ===== Environment =====
+.env
+
+# ===== Frontend (future) =====
+node_modules/
+dist/
+build/
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+.DS_Store
