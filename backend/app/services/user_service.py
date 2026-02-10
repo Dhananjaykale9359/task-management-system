@@ -14,6 +14,17 @@ from app.dao import user_dao
 from app.core.security import hash_password, verify_password, create_token
 
 
+
+def get_all_employees(db):
+    query = """
+        SELECT id, name, email
+        FROM users
+        WHERE role = 'employee'
+    """
+
+    db.execute(query)
+    return db.fetchall()
+
 def register_user(db, user):
     """
     Handles user registration logic
@@ -44,8 +55,44 @@ def login_user(db, user):
     # verify password
     if not verify_password(user.password, db_user["password"]):
         return None
+    
+    token = create_token({
+        "user_id": db_user["id"],
+        "role": db_user["role"]
+    })
 
-    # generate JWT token
-    token = create_token({"user_id": db_user["id"]})
 
     return {"access_token": token}
+
+
+def authenticate(db, email: str, password: str):
+    """
+    Authenticate user credentials.
+    Returns user dict if valid, else None.
+    """
+
+    # Fetch user by email
+    user = user_dao.get_user_by_email(db, email)
+
+    if not user:
+        return None
+
+    # Verify password
+    if not verify_password(password, user["password"]):
+        return None
+
+    return user
+
+def get_all_employees(db):
+    query = """
+        SELECT id, name, email
+        FROM users
+        WHERE role = 'employee'
+    """
+
+    db.execute(query)
+
+    employees = db.fetchall()
+
+    return employees
+

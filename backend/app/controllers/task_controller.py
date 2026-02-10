@@ -6,14 +6,22 @@ Handles HTTP only
 
 from fastapi import APIRouter, Depends
 from app.config.database import get_db
-from app.schemas.task_schema import TaskCreate, TaskUpdateStatus
+from app.schemas.task_schema import TaskCreate, TaskUpdateStatus, TaskProgressUpdate
 from app.services import task_service
 from app.core.dependencies import get_admin_user
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user  
+
+from app.schemas.task_schema import AdminTaskUpdate
+
+from app.schemas.task_schema import CommentCreate
+
+
 # Import Query utility to define validation rules and defaults for query parameters
 from fastapi import Query
 
-router = APIRouter(prefix="/tasks", tags=["Tasks"])
+# router = APIRouter(prefix="/tasks", tags=["Tasks"])
+
+router = APIRouter()
 
 
 @router.post("/")
@@ -109,3 +117,53 @@ def filter_tasks(
     """
 
     return task_service.filter_tasks(db, status)
+
+
+@router.patch("/{task_id}/progress")
+def update_progress(
+    task_id: int,
+    data: TaskProgressUpdate,
+    db=Depends(get_db),
+    user=Depends(get_current_user)
+):
+    """
+    Update task progress percentage.
+    Only logged-in users allowed.
+    """
+    task_service.update_progress(db, task_id, data.progress)
+    return {"message": "Progress updated"}
+
+@router.post("/{task_id}/comments")
+def add_comment(
+    task_id: int,
+    data: CommentCreate,           # contains: comment text
+    db=Depends(get_db),
+    user=Depends(get_current_user)
+):
+    """
+    Add a comment to a task
+    """
+    task_service.add_comment(db, task_id, user["id"], data.comment)
+    return {"message": "Comment added successfully"}
+
+@router.get("/{task_id}/comments")
+def get_comments(
+    task_id: int,
+    db=Depends(get_db),
+    user=Depends(get_current_user)
+):
+    """
+    View all comments of a task
+    """
+    return task_service.get_comments(db, task_id)
+
+
+@router.put("/{task_id}/admin")
+def admin_update_task(
+    task_id: int,
+    data: AdminTaskUpdate,
+    db=Depends(get_db),
+    user=Depends(get_admin_user),
+):
+    task_service.admin_update_task(db, task_id, data)
+    return {"message": "Task updated successfully"}

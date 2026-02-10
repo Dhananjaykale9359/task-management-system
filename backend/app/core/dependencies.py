@@ -36,9 +36,6 @@ def get_current_user(
 
 
 def get_admin_user(current_user=Depends(get_current_user)):
-    """
-    Allow only admin
-    """
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
 
